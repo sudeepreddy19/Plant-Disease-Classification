@@ -1,0 +1,3 @@
+Model,Accuracy,Macro F1,Weighted F1,Training duration (s),Epochs run,Selected (by validation)
+MobileNetV2 - frozen backbone,0.930543188,0.925310559,0.92847764,189,12,
+MobileNetV2 - fine-tuned (last 30 layers),0.965271594,0.963735765,0.964872893,305.5,20,yes

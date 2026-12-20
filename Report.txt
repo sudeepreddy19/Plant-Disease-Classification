@@ -1,0 +1,26 @@
+Plant Disease Classification Using Deep Learning and Transfer Learning
+
+
+1. Dataset and selected classes:
+The PlantVillage dataset was used with five classes: Tomato___Early_blight, Tomato___Septoria_leaf_spot, Tomato___Bacterial_spot, Tomato___healthy, Potato___Early_blight. After removing 0 unreadable and 6 duplicate files, 7483 images were split stratified 70/15/15 into 5238 training, 1122 validation and 1123 test images (seed 42).
+
+2. Class distribution and balance :
+Raw class counts were: Tomato - Early blight 1000; Tomato - Septoria leaf spot 1771; Tomato - Bacterial spot 2127; Tomato - healthy 1591; Potato - Early blight 1000 (total 7489). The largest-to-smallest imbalance ratio is 2.13, so the dataset is clearly imbalanced.
+
+3. Model and training :
+A MobileNetV2 (ImageNet weights) backbone with global average pooling, dropout 0.3 and a 5-way softmax layer was trained on 224x224 images with flip, rotation and zoom augmentation (training only). Stage 1 trained the head with a frozen backbone (Adam, lr 1e-3, 12 epochs run); stage 2 fine-tuned the last 30 backbone layers with BatchNorm frozen (learning rate of 1e-5, 8 epochs run). The final model, Fine-tuned MobileNetV2, was chosen by validation loss.
+
+4. Test results :
+On the untouched test set the final model reached accuracy 0.9653, macro F1 0.9637 and weighted F1 0.9649.
+
+5. Macro vs weighted F1 :
+Macro and weighted F1 are practically identical, so performance is uniform across classes and class size is not noticeably affecting per-class quality.
+
+6. Confusion matrix :
+The model made 39 errors on 1123 test images; the most frequent was Tomato - Early blight predicted as Tomato - Septoria leaf spot (15 images). Early blight predicted as Septoria: 15; Septoria predicted as early blight: 3.
+
+7. Misclassified examples:
+b86c17e0-d24a-4edf-a67f-c16c421d36ae___RS_Erly.B 7746.JPG (saved as misclassified_1.jpg) is an actual Tomato - Early blight leaf predicted as Tomato - Septoria leaf spot with 89.2% confidence; measured colour analysis found 5.3% brown and 8.3% yellow leaf pixels in 19 lesion regions, i.e. brown necrotic spots with yellow halos shared by both diseases, which likely drove the confusion. 321f1ae4-f088-44c1-aaaa-19283d863fda___Matt.S_CG 1613.JPG (saved as misclassified_2.jpg) is an actual Tomato - Septoria leaf spot leaf predicted as Tomato - Early blight with 55.1% confidence; measured colour analysis found 0.9% brown and 0.0% yellow leaf pixels in 14 lesion regions, i.e. brown necrotic spots with yellow halos shared by both diseases, which likely drove the confusion.
+
+8. Conclusion:
+Transfer learning with MobileNetV2 produced a compact classifier with test accuracy 0.9653 on this subset. The results come from lab-style PlantVillage images and one random split (including possible near-duplicate leakage), so they do not guarantee field performance; testing on in-field images would be the next step.
